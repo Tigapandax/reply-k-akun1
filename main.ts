@@ -30,6 +30,7 @@ function validate(text: string): string[] {
   if (text.trim() === "") errors.push("empty or whitespace only");
   if (text !== text.trim()) errors.push("leading or trailing whitespace");
   if (/[\r\n]/.test(text)) errors.push("must be a single line");
+  if (/\t/.test(text)) errors.push("tab character not allowed");
   if (/ {2,}/.test(text)) errors.push("double space");
   const chars = graphemeCount(text);
   if (chars < 1 || chars > MAX_CHARS) {
@@ -58,6 +59,20 @@ function selfTest(): void {
   const sample = "My thumb slipped on a wet screen; the rest of the sentence stayed in my pocket.";
   if (validate(sample).length > 0) {
     throw new Error("selfTest: valid sample was rejected");
+  }
+  // Subject guard (revision after first local test): the brief's first
+  // criterion is an excuse for replying "k" to a three-paragraph
+  // message, so the entry must name the three paragraphs and explain
+  // the single letter with a concrete scene, not generic busyness.
+  if (!/three paragraphs/i.test(ENTRY)) {
+    throw new Error("selfTest: entry must name the three-paragraph message");
+  }
+  if (!/letter/i.test(ENTRY)) throw new Error("selfTest: entry must explain the single letter");
+  if (!/(red light|green|panicked)/i.test(ENTRY)) {
+    throw new Error("selfTest: entry needs its concrete scene detail");
+  }
+  if (validate("tab\tseparated words here.").length === 0) {
+    throw new Error("selfTest: should reject tab-separated text");
   }
 }
 
